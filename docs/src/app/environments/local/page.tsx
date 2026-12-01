@@ -18,6 +18,13 @@ export default function LocalPage() {
         but offers no process-level isolation from the host system.
       </p>
 
+      <p className="mb-6">
+        While a snippet runs, LocalREPL changes the working directory of the entire Python process
+        to its temporary directory. Other threads resolving relative paths during that time can read
+        or write files in the wrong directory. Run concurrent local rollouts in separate processes
+        so each has its own working directory.
+      </p>
+
       <CodeBlock code={`rlm = RLM(
     backend="openai",
     backend_kwargs={"model_name": "gpt-5-mini"},
