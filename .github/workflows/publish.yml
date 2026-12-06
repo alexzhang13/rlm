@@ -22,6 +22,19 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Verify release version
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+
+          with open("pyproject.toml", "rb") as project_file:
+              version = tomllib.load(project_file)["project"]["version"]
+          tag = os.environ["GITHUB_REF_NAME"]
+          if tag != f"v{version}":
+              raise SystemExit(f"Release tag {tag!r} does not match package version {version!r}")
+          PY
+
       - name: Install build dependencies
         run: pip install build
 
