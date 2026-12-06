@@ -157,14 +157,12 @@ A worked example with an example `.toml` lives in [`training/environments/oolong
 If you use this code or repository in your research, please cite:
 
 ```bibtex
-@misc{zhang2026recursivelanguagemodels,
-      title={Recursive Language Models},
-      author={Alex L. Zhang and Tim Kraska and Omar Khattab},
-      year={2026},
-      eprint={2512.24601},
-      archivePrefix={arXiv},
-      primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2512.24601},
+@inproceedings{zhang2026recursive,
+    title={Recursive Language Models},
+    author={Alex L Zhang and Tim Kraska and Omar Khattab},
+    booktitle={The Fortieth Annual Conference on Neural Information Processing Systems},
+    year={2026},
+    url={https://openreview.net/forum?id=ColZtoh6As}
 }
 ```
 
