@@ -35,16 +35,7 @@ class AnthropicClient(BaseLM):
         self.model_total_tokens: dict[str, int] = defaultdict(int)
 
     def completion(self, prompt: str | list[dict[str, Any]], model: str | None = None) -> str:
-        messages, system = self._prepare_messages(prompt)
-
-        model = model or self.model_name
-        if not model:
-            raise ValueError("Model name is required for Anthropic client.")
-
-        kwargs = {"model": model, "max_tokens": self.max_tokens, "messages": messages}
-        if system:
-            kwargs["system"] = system
-
+        model, kwargs = self.prepare_request(prompt, model)
         response = self.client.messages.create(**kwargs)
         self._track_cost(response, model)
         return response.content[0].text
@@ -52,16 +43,7 @@ class AnthropicClient(BaseLM):
     async def acompletion(
         self, prompt: str | list[dict[str, Any]], model: str | None = None
     ) -> str:
-        messages, system = self._prepare_messages(prompt)
-
-        model = model or self.model_name
-        if not model:
-            raise ValueError("Model name is required for Anthropic client.")
-
-        kwargs = {"model": model, "max_tokens": self.max_tokens, "messages": messages}
-        if system:
-            kwargs["system"] = system
-
+        model, kwargs = self.prepare_request(prompt, model)
         response = await self.async_client.messages.create(**kwargs)
         self._track_cost(response, model)
         return response.content[0].text
@@ -73,24 +55,15 @@ class AnthropicClient(BaseLM):
 
         Read token usage from the final message after the stream finishes.
         """
-        messages, system = self._prepare_messages(prompt)
-
-        model = model or self.model_name
-        if not model:
-            raise ValueError("Model name is required for Anthropic client.")
-
-        kwargs = {"model": model, "max_tokens": self.max_tokens, "messages": messages}
-        if system:
-            kwargs["system"] = system
-
+        model, kwargs = self.prepare_request(prompt, model)
         with self.client.messages.stream(**kwargs) as stream:
             yield from stream.text_stream
             self._track_cost(stream.get_final_message(), model)
 
-    def _prepare_messages(
-        self, prompt: str | list[dict[str, Any]]
-    ) -> tuple[list[dict[str, Any]], str | None]:
-        """Prepare messages and extract system prompt for Anthropic API."""
+    def prepare_request(
+        self, prompt: str | list[dict[str, Any]], model: str | None
+    ) -> tuple[str, dict[str, Any]]:
+        """Build the same Messages request for synchronous, async and streaming calls."""
         system = None
 
         if isinstance(prompt, str):
@@ -106,7 +79,17 @@ class AnthropicClient(BaseLM):
         else:
             raise ValueError(f"Invalid prompt type: {type(prompt)}")
 
-        return messages, system
+        model = model or self.model_name
+        if not model:
+            raise ValueError("Model name is required for Anthropic client.")
+
+        kwargs = {"model": model, "max_tokens": self.max_tokens, "messages": messages}
+        if system:
+            kwargs["system"] = system
+        for key in ("max_tokens", "stop_sequences"):
+            if self.sampling_args.get(key) is not None:
+                kwargs[key] = self.sampling_args[key]
+        return model, kwargs
 
     def _track_cost(self, response: anthropic.types.Message, model: str):
         self.model_call_counts[model] += 1
