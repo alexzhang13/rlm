@@ -5,6 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from dotenv import load_dotenv
+from google.genai import types
 
 from rlm.clients.gemini import GeminiClient
 from rlm.core.types import ModelUsageSummary, UsageSummary
@@ -115,12 +116,18 @@ class TestGeminiClientUnit:
             with pytest.raises(ValueError, match="Model name is required"):
                 client.completion("Hello")
 
-    def test_completion_with_mocked_response(self):
+    @pytest.mark.parametrize(
+        ("candidates", "thoughts", "expected_output"), [(5, None, 5), (5, 7, 12), (None, 7, 7)]
+    )
+    def test_completion_with_mocked_response(
+        self, candidates: int | None, thoughts: int | None, expected_output: int
+    ):
         """Test completion with mocked API response."""
         mock_response = MagicMock()
         mock_response.text = "Hello from Gemini!"
-        mock_response.usage_metadata.prompt_token_count = 10
-        mock_response.usage_metadata.candidates_token_count = 5
+        mock_response.usage_metadata = types.GenerateContentResponseUsageMetadata(
+            prompt_token_count=10, candidates_token_count=candidates, thoughts_token_count=thoughts
+        )
 
         with patch("rlm.clients.gemini.genai.Client") as mock_client_class:
             mock_client = MagicMock()
@@ -133,7 +140,9 @@ class TestGeminiClientUnit:
             assert result == "Hello from Gemini!"
             assert client.model_call_counts["gemini-2.5-flash"] == 1
             assert client.model_input_tokens["gemini-2.5-flash"] == 10
-            assert client.model_output_tokens["gemini-2.5-flash"] == 5
+            assert client.get_last_usage().total_output_tokens == expected_output
+            assert client.get_usage_summary().total_output_tokens == expected_output
+            assert client.model_total_tokens["gemini-2.5-flash"] == 10 + expected_output
 
 
 class TestGeminiClientIntegration:

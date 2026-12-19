@@ -172,7 +172,7 @@ class GeminiClient(BaseLM):
         usage = response.usage_metadata
         if usage:
             input_tokens = usage.prompt_token_count or 0
-            output_tokens = usage.candidates_token_count or 0
+            output_tokens = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
 
             self.model_input_tokens[model] += input_tokens
             self.model_output_tokens[model] += output_tokens
