@@ -258,7 +258,7 @@ class RLM:
         warnings.warn(
             f"stream=True but the '{self.backend}' client does not support streaming. "
             "The full response will arrive at once. Streaming-capable backends: openai, vllm, "
-            "openrouter, vercel, anthropic, azure_openai, gemini.",
+            "openrouter, vercel, atlascloud, anthropic, azure_openai, gemini.",
             RuntimeWarning,
             stacklevel=3,
         )

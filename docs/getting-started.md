@@ -317,6 +317,20 @@ rlm = RLM(
 )
 ```
 
+### Atlas Cloud
+
+[Atlas Cloud](https://www.atlascloud.ai/docs?utm_source=github&utm_medium=link&utm_campaign=rlm) is an OpenAI-compatible gateway. Get a key from the [console](https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=rlm); if `api_key` is omitted, `ATLASCLOUD_API_KEY` is used.
+
+```python
+rlm = RLM(
+    backend="atlascloud",
+    backend_kwargs={
+        "api_key": os.getenv("ATLASCLOUD_API_KEY"),
+        "model_name": "deepseek-ai/deepseek-v4-flash",
+    },
+)
+```
+
 ### vLLM (Local)
 
 ```python

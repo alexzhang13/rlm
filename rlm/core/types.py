@@ -7,6 +7,7 @@ ClientBackend = Literal[
     "portkey",
     "openrouter",
     "vercel",
+    "atlascloud",
     "vllm",
     "anthropic",
     "azure_openai",
